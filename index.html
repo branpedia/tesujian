@@ -146,7 +146,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
    iosLayarUtama: true = iPhone wajib dibuka dari ikon Layar Utama (lebih ketat, tidak semua siswa bisa).
    cekEkstensi: false = matikan deteksi elemen asing (untuk uji coba di perangkat tertentu).
    Produksi: kunci jawaban, kode pengawas, dan akun wajib dicek di server. */
-const CFG={user:'siswa',pass:'passiswa',token:'tkn01',sup:'buka123',demo:true,pc:true,iosLayarUtama:false,cekEkstensi:true,menit:15,maxViol:3,cekVpn:'',key:'ujian_v4',debug:true};
+const CFG={user:'siswa',pass:'passiswa',token:'tkn01',sup:'buka123',demo:true,pc:true,iosLayarUtama:false,cekEkstensi:true,menit:15,maxViol:3,cekVpn:'',key:'ujian_v5',debug:true,izinkan:[]};
 
 /* Soal. Isi img dengan URL gambar (https) jika soal memakai foto. */
 const SOAL=[
@@ -200,7 +200,7 @@ function layarWhy(){
  if(MOB){
   const W=cssDim(Math.min(screen.width,screen.height),innerWidth),H=cssDim(Math.max(screen.width,screen.height),innerHeight);
   if(innerWidth<W*.9)return'Lebar layar lebih kecil dari layar penuh ('+innerWidth+' dari '+W+'). Matikan split screen atau jendela mengambang.';
-  if(innerHeight<H*.6)return'Tinggi layar terlalu kecil ('+innerHeight+' dari '+H+'). Matikan split screen atau jendela mengambang.';
+  if(innerHeight<H*.5)return'Tinggi layar terlalu kecil ('+innerHeight+' dari '+H+'). Matikan split screen atau jendela mengambang.';
   return'';
  }
  if(screen.isExtended)return'Monitor kedua terdeteksi. Cabut monitor tambahan.';
@@ -214,7 +214,7 @@ function extWhy(){
  const ha=[...h.attributes].map(a=>a.name).filter(n=>n!=='lang'&&n!=='translate');
  if(ha.length)return'Atribut asing pada halaman: '+ha.join(', ');
  if(b.attributes.length)return'Atribut asing pada body: '+[...b.attributes].map(a=>a.name).join(', ');
- const bc=[...b.children].filter(e=>!['SCRIPT','SECTION'].includes(e.tagName)&&!['lock','rot','blk'].includes(e.id)).map(e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:''));
+ const bc=[...b.children].filter(e=>!['SCRIPT','SECTION'].includes(e.tagName)&&!['lock','rot','blk'].includes(e.id)).map(e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:'')).filter(d=>!CFG.izinkan.includes(d));
  if(bc.length)return'Elemen asing di halaman: '+bc.join(', ');
  const hb=hs.filter(e=>!['META','TITLE','STYLE'].includes(e.tagName)).map(e=>e.tagName.toLowerCase());
  if(hb.length)return'Elemen asing di head: '+hb.join(', ');
@@ -241,7 +241,7 @@ async function preflight(){
  if(!await cekTab())return'Ujian sudah dibuka di tab lain.';
  return'';
 }
-function showBlk(msg){$('#bm').textContent=msg;$('#bd').textContent=info();$('#blk').hidden=false}
+function showBlk(msg){$('#bm').textContent=msg;$('#bd').textContent='Alasan: '+msg+'\n\n'+info();$('#blk').hidden=false}
 
 /* ---------- Login & token ---------- */
 function doLogin(){

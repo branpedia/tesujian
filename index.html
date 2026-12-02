@@ -43,6 +43,7 @@ ul.rl{padding-left:20px;margin:10px 0 16px;font-size:14px;color:var(--mu)}
 .row{display:flex;gap:10px}
 #lock{position:fixed;inset:0;z-index:99;background:rgba(8,12,22,.97);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 #lock .card{border:2px solid var(--er);text-align:center}
+.dbg,#lkD{font:11px/1.4 ui-monospace,Menlo,monospace;color:var(--mu);word-break:break-word}.dbg{padding:6px 16px;background:var(--bg)}.dbg:empty,#lkD:empty{display:none}#lkD{margin-bottom:12px}
 .big{font-size:56px;font-weight:800;line-height:1.1;margin:8px 0}
 .link{background:none;border:0;color:var(--mu);text-decoration:underline;font:inherit;margin-top:12px;cursor:pointer;width:100%}
 </style>
@@ -80,6 +81,7 @@ ul.rl{padding-left:20px;margin:10px 0 16px;font-size:14px;color:var(--mu)}
 
 <section id="exam" class="scr ex" hidden>
  <header class="bar"><div><b>Ujian Demo</b><small id="who"></small></div><div id="tm" class="tm">00:00</div></header>
+ <div id="dbg" class="dbg"></div>
  <div class="wrap">
   <div class="card"><div id="qn" class="mu"></div><h2 id="qt"></h2><div id="opts"></div></div>
   <div class="card"><div id="nav" class="nav"></div></div>
@@ -103,6 +105,7 @@ ul.rl{padding-left:20px;margin:10px 0 16px;font-size:14px;color:var(--mu)}
   <h1>Ujian Terkunci</h1>
   <p id="lkR" style="color:var(--er);font-weight:600"></p>
   <p class="mu">Pelanggaran tercatat: <b id="lkN">1</b>. Waktu ujian tetap berjalan. Panggil pengawas untuk membuka kunci.</p>
+  <div id="lkD"></div>
   <input id="kp" type="password" placeholder="Kode pengawas" autocomplete="off" style="text-align:center">
   <div id="lkE" class="er"></div>
   <button id="bk" class="bt">Buka Kunci</button>
@@ -122,7 +125,13 @@ const SOAL=[
 ];
 const R_HID='Keluar dari browser, pindah tab, atau layar diminimalkan';
 const R_BLUR='Fokus jendela hilang (aplikasi lain, split screen, atau overlay/filter di atas layar)';
-let S=null,scr='',fs=false,grace=0,base=null,bad=0,until=0,armed=null;
+let S=null,scr='',fs=false,grace=0,base=null,bad=0,until=0,armed=null,hfOK=true,rOK=false,beat=Date.now();
+const DEBUG=true; /* ubah ke false untuk menyembunyikan info debug */
+const MOB=/Android|iPhone|iPad|iPod|Mobile|UCBrowser|SamsungBrowser/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/i.test(navigator.platform));
+const FSE=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
+const hid=()=>document.hidden||document.webkitHidden||document.visibilityState==='hidden'||document.webkitVisibilityState==='hidden';
+const rMin=()=>{const L=Math.max(innerWidth,innerHeight),Sh=Math.min(innerWidth,innerHeight),sl=Math.max(screen.width,screen.height),ss=Math.min(screen.width,screen.height);return sl&&ss?Math.min(L/sl,Sh/ss):1};
+const dbg=()=>'inner '+innerWidth+'x'+innerHeight+' · base '+(base?base.w+'x'+base.h:'-')+' · layar '+screen.width+'x'+screen.height+' · rasio '+rMin().toFixed(2)+(rOK?'':'(off)')+' · fokus '+(document.hasFocus()?'ya':'tidak')+(hfOK?'':'(off)')+' · '+(hid()?'hidden':'visible')+' · fs '+(FSE()?'ya':'tidak')+' · '+(MOB?'mobile':'desktop');
 
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -142,11 +151,12 @@ function doToken(){
  if($('#t').value.trim().toLowerCase()!==TOKEN){$('#te').textContent='Token tidak valid.';return}
  start();
 }
-function logout(){wipe();S=null;fs=false;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}$('#u').value='';show('login')}
+function logout(){wipe();S=null;fs=false;exitFS();$('#u').value='';show('login')}
 
 /* ---------- Ujian ---------- */
-function goFS(){try{const e=document.documentElement;if(e.requestFullscreen){e.requestFullscreen().then(()=>{fs=true}).catch(()=>{fs=false})}}catch(e){}}
-function arm(){grace=Date.now()+2500;base=null;clearTimeout(armed);armed=setTimeout(()=>{base={w:innerWidth,h:innerHeight}},2600)}
+function goFS(){try{const e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen||e.mozRequestFullScreen||e.msRequestFullscreen;if(f){const p=f.call(e);fs=true;if(p&&p.catch)p.catch(()=>{fs=false})}}catch(e){}}
+function exitFS(){try{if(FSE()){const d=document,f=d.exitFullscreen||d.webkitExitFullscreen||d.mozCancelFullScreen||d.msExitFullscreen;f&&f.call(d)}}catch(e){}}
+function arm(){grace=Date.now()+2500;base=null;clearTimeout(armed);armed=setTimeout(()=>{base={w:innerWidth,h:innerHeight};hfOK=document.hasFocus();rOK=MOB&&rMin()>=.62&&rMin()<=1.3;beat=Date.now()},2600)}
 function start(){
  S={user:USER,order:sh(SOAL.map((_,i)=>i)).map(i=>({i,o:sh([0,1,2,3])})),ans:{},cur:0,end:Date.now()+DURASI*1000,locked:false,log:[],done:false};
  save();arm();goFS();$('#who').textContent=USER;show('exam');render();tick();
@@ -169,8 +179,7 @@ function tick(){
 }
 function finish(){
  if(!S||S.done)return;
- S.done=true;let c=0;SOAL.forEach((q,i)=>{if(S.ans[i]===q.a)c++});S.c=c;save();fs=false;
- try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}
+ S.done=true;let c=0;SOAL.forEach((q,i)=>{if(S.ans[i]===q.a)c++});S.c=c;save();fs=false;exitFS();
  $('#lock').hidden=true;
  $('#sc').textContent=Math.round(c/SOAL.length*100);
  $('#sd').textContent='Benar '+c+' dari '+SOAL.length+' soal · dijawab '+Object.keys(S.ans).length+' · pelanggaran '+S.log.length;
@@ -178,24 +187,32 @@ function finish(){
 }
 
 /* ---------- Pengamanan ---------- */
-function lock(r){
- S.locked=true;S.log.push({t:Date.now(),r});save();fs=false;
+function lock(r,src){
+ S.locked=true;S.log.push({t:Date.now(),r,src:src||'-'});save();fs=false;
  $('#lkR').textContent=r;$('#lkN').textContent=S.log.length;$('#lkE').textContent='';$('#lock').hidden=false;
- try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}
+ $('#lkD').textContent=DEBUG?'[debug] sumber: '+(src||'-')+' · '+dbg():'';
+ exitFS();
 }
-function violate(r){if(!active()||S.locked||Date.now()<grace)return;lock(r)}
+function violate(r,src){if(!active()||S.locked||Date.now()<grace)return;lock(r,src)}
 function unlock(){
  if($('#kp').value.trim()!==PENGAWAS){$('#lkE').textContent='Kode pengawas salah.';return}
- S.locked=false;save();$('#kp').value='';$('#lock').hidden=true;arm();goFS();
+ S.locked=false;save();$('#kp').value='';$('#lock').hidden=true;try{document.activeElement.blur()}catch(e){}beat=Date.now();arm();goFS();
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)violate(R_HID)});
-addEventListener('blur',()=>setTimeout(()=>{if(document.hidden||!document.hasFocus())violate(document.hidden?R_HID:R_BLUR)},120));
-addEventListener('resize',()=>{
- if(!base||!active()||Date.now()<grace)return;
+document.addEventListener('visibilitychange',()=>{if(hid())violate(R_HID,'visibilitychange')});
+document.addEventListener('webkitvisibilitychange',()=>{if(hid())violate(R_HID,'webkitvisibilitychange')});
+document.addEventListener('freeze',()=>violate(R_HID,'freeze'));
+addEventListener('blur',()=>setTimeout(()=>{if(hid())violate(R_HID,'blur+hidden');else if(!hfOK||!document.hasFocus())violate(R_BLUR,'blur')},150));
+function chkSize(src){
+ if(!active()||S.locked||Date.now()<grace)return;
+ if(rOK&&rMin()<.62)return violate('Layar terbagi atau jendela mengecil (split screen / floating window)',src+':rasio '+rMin().toFixed(2));
+ if(!base)return;
  const dw=Math.abs(innerWidth-base.w)/base.w,dh=Math.abs(innerHeight-base.h)/base.h;
- if(dw>.15||dh>.2)violate('Ukuran layar berubah (split screen, jendela mengecil, atau panel developer)');
-});
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&fs&&active()){fs=false;violate('Keluar dari mode layar penuh')}});
+ if(dw>.12||dh>(MOB?.22:.15))violate('Ukuran layar berubah (split screen, jendela mengecil, atau panel developer)',src+':baseline '+base.w+'x'+base.h+' ke '+innerWidth+'x'+innerHeight);
+}
+addEventListener('resize',()=>chkSize('resize'));
+addEventListener('orientationchange',()=>setTimeout(()=>chkSize('orientation'),400));
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>chkSize('visualViewport'));
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!FSE()&&fs&&active()){fs=false;violate('Keluar dari mode layar penuh','fullscreenchange')}}));
 ['keydown','keyup'].forEach(ev=>addEventListener(ev,e=>{
  if(!active())return;
  const k=String(e.key).toLowerCase(),c=e.ctrlKey||e.metaKey;
@@ -207,8 +224,14 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 addEventListener('beforeunload',e=>{if(active()){e.preventDefault();e.returnValue=''}});
 setInterval(()=>{
  tick();
- if(active()&&!S.locked&&Date.now()>grace&&!document.hasFocus())violate(R_BLUR);
-},1000);
+ const n=Date.now(),gap=n-beat;beat=n;
+ if(DEBUG&&active())$('#dbg').textContent=dbg();
+ if(!active()||S.locked||n<grace)return;
+ if(gap>3000)return violate('Halaman sempat dibekukan atau dijeda (aplikasi lain dibuka / layar mati)','heartbeat '+gap+'ms');
+ if(hid())return violate(R_HID,'poll-hidden');
+ if(hfOK&&!document.hasFocus())return violate(R_BLUR,'poll-fokus');
+ chkSize('poll');
+},400);
 
 /* ---------- Event ---------- */
 $('#bl').onclick=doLogin;$('#bt').onclick=doToken;$('#bk').onclick=unlock;
@@ -232,7 +255,7 @@ $('#fin').onclick=()=>{
  if(S&&!S.done){
   if(S.end<=Date.now()){finish();return}
   grace=Date.now()+1500;$('#who').textContent=S.user;show('exam');render();tick();
-  lock('Halaman dimuat ulang atau ditutup saat ujian berlangsung');
+  lock('Halaman dimuat ulang atau ditutup saat ujian berlangsung','reload');
  }else{S=null;show('login')}
 })();
 </script>

@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google" content="notranslate">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Ujian Online</title>
 <style>
 *{box-sizing:border-box}
@@ -27,7 +26,7 @@ h1,h2{margin:0 0 6px}h1{font-size:22px}h2{font-size:18px;line-height:1.4}
 .bt.gh{background:transparent;color:var(--tx);border:1px solid var(--bd)}
 .bt.ok{background:var(--ok);color:var(--ot)}
 .link{background:none;border:0;color:var(--mu);text-decoration:underline;font:inherit;margin-top:12px;cursor:pointer;width:100%}
-.er{color:var(--er);font-size:14px;min-height:20px;margin:-6px 0 8px}
+.er{color:var(--er);font-size:14px;min-height:20px;margin:-6px 0 8px;white-space:normal}
 .demo{margin-top:16px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:13px;color:var(--mu)}
 ul.rl{padding-left:20px;margin:10px 0 16px;font-size:14px;color:var(--mu)}
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--cd);border-bottom:1px solid var(--bd)}
@@ -47,12 +46,12 @@ ul.rl{padding-left:20px;margin:10px 0 16px;font-size:14px;color:var(--mu)}
 .nv.cur{outline:2px solid var(--pr)}
 .row{display:flex;gap:10px}
 .big{font-size:56px;font-weight:800;line-height:1.1;margin:8px 0}
-[hidden]{display:none!important}
 .ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;text-align:center;background:var(--bg)}
 #lock{z-index:99;background:rgba(8,12,22,.97)}
 #lock .card{border:2px solid var(--er)}
 #rot{z-index:120}
 #blk{z-index:130}
+#bd{text-align:left;white-space:pre-wrap;word-break:break-all;font:11px/1.4 ui-monospace,Menlo,monospace;color:var(--mu);background:var(--bg);padding:8px;border-radius:8px;max-height:30vh;overflow:auto;-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>
@@ -74,8 +73,8 @@ ul.rl{padding-left:20px;margin:10px 0 16px;font-size:14px;color:var(--mu)}
   <h1>Token Ujian</h1>
   <p class="mu">Halo, <b id="hi"></b>. Masukkan token dari pengawas.</p>
   <ul class="rl">
-   <li>Ujian wajib layar penuh dan posisi tegak (portrait).</li>
-   <li>Dilarang split screen, jendela mengambang, overlay, aplikasi lain, serta VPN atau anti-filter.</li>
+   <li>Ujian dikerjakan dalam layar penuh dan posisi tegak (portrait).</li>
+   <li>Dilarang split screen, jendela mengambang, aplikasi lain, dan VPN atau anti-filter.</li>
    <li>Dilarang memakai ekstensi, tab lain, tombol kembali, dan pintasan keyboard. Zoom untuk membaca gambar boleh.</li>
    <li>Setiap pelanggaran dicatat. Pelanggaran ke-3 langsung mengakhiri ujian. Waktu tetap berjalan.</li>
   </ul>
@@ -123,7 +122,7 @@ ul.rl{padding-left:20px;margin:10px 0 16px;font-size:14px;color:var(--mu)}
  <div class="card">
   <div style="font-size:44px">📱</div>
   <h1>Putar ke Posisi Tegak</h1>
-  <p class="mu">Ujian hanya bisa dikerjakan dalam posisi tegak (portrait). Putar ponsel Anda kembali.</p>
+  <p class="mu">Ujian dikerjakan dalam posisi tegak (portrait). Putar ponsel Anda kembali.</p>
  </div>
 </div>
 
@@ -131,8 +130,10 @@ ul.rl{padding-left:20px;margin:10px 0 16px;font-size:14px;color:var(--mu)}
  <div class="card">
   <div style="font-size:44px">⛔</div>
   <h1>Perangkat Tidak Diizinkan</h1>
-  <p id="bm" class="er" style="min-height:0"></p>
-  <p class="mu">Perbaiki lalu buka ulang halaman ini.</p>
+  <p id="bm" class="er"></p>
+  <pre id="bd"></pre>
+  <p class="mu">Kirim teks di kotak abu-abu ini ke pengawas jika masalah tetap muncul.</p>
+  <button id="bc" class="bt">Periksa Ulang</button>
  </div>
 </div>
 
@@ -140,11 +141,14 @@ ul.rl{padding-left:20px;margin:10px 0 16px;font-size:14px;color:var(--mu)}
 const $=s=>document.querySelector(s);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
-/* Konfigurasi. Produksi: kunci jawaban, kode pengawas, dan akun wajib dicek di server.
-   pc: true = izinkan PC/laptop (Chrome), false = hanya HP/tablet */
-const CFG={user:'siswa',pass:'passiswa',token:'tkn01',sup:'buka123',demo:true,pc:true,menit:15,maxViol:3,cekVpn:'',key:'ujian_v3',debug:true};
+/* Konfigurasi.
+   pc: izinkan PC/laptop.
+   iosLayarUtama: true = iPhone wajib dibuka dari ikon Layar Utama (lebih ketat, tidak semua siswa bisa).
+   cekEkstensi: false = matikan deteksi elemen asing (untuk uji coba di perangkat tertentu).
+   Produksi: kunci jawaban, kode pengawas, dan akun wajib dicek di server. */
+const CFG={user:'siswa',pass:'passiswa',token:'tkn01',sup:'buka123',demo:true,pc:true,iosLayarUtama:false,cekEkstensi:true,menit:15,maxViol:3,cekVpn:'',key:'ujian_v4',debug:true};
 
-/* Soal. Isi img dengan URL gambar (https) jika soal memakai foto. Siswa bisa zoom dengan dua jari. */
+/* Soal. Isi img dengan URL gambar (https) jika soal memakai foto. */
 const SOAL=[
 {q:"Hasil dari 12 × 8 + 4 adalah …",o:["96","100","104","108"],a:1},
 {q:"Sila ke-3 Pancasila berbunyi …",o:["Kemanusiaan yang adil dan beradab","Persatuan Indonesia","Ketuhanan Yang Maha Esa","Keadilan sosial bagi seluruh rakyat Indonesia"],a:1},
@@ -159,16 +163,19 @@ const R_BLUR='Fokus jendela hilang (aplikasi lain, split screen, atau overlay di
 const UA=navigator.userAgent;
 const IOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const AND=/Android/.test(UA);
-/* Perangkat sentuh dengan layar sempit dianggap HP/tablet, walaupun UA-nya mode desktop */
 const MOB=IOS||AND||(navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<768);
-/* iPhone/iPad: hanya bila dibuka dari ikon Layar Utama (tanpa bilah alamat dan tanpa tab) */
 const STAND=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
-/* Browser yang ditolak: UC, Samsung, Edge, Firefox, Opera, webview aplikasi, dan browser lain */
-const BAD=/UCBrowser|UCWEB|UBrowser|\bUC\b|Quark|Puffin|OPR\/|Opera|OPiOS|Edg\/|EdgA\/|EdgiOS\/|SamsungBrowser|MiuiBrowser|HuaweiBrowser|VivoBrowser|HeyTapBrowser|YaBrowser|MZBrowser|Silk\/|Firefox|FxiOS|DuckDuckGo|Vivaldi|FBAN|FBAV|Instagram|Line\/|MicroMessenger|GSA\/|BytedanceWebview/i;
+const BRANDS=()=>(navigator.userAgentData?.brands||[]).map(b=>b.brand);
+/* Hanya browser yang dikenal untuk curang (menyembunyikan halaman, proxy, atau tidak bisa dikontrol) yang diblokir */
+const BAD=/UCBrowser|UCWEB|UBrowser|\bUC\b|Quark|Puffin|Opera Mini|OPM\/|Dolphin/i;
+const BAD_BRAND=/UC|Quark|Puffin|Opera Mini|Dolphin/;
 const FSE=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
 const hid=()=>document.hidden||document.visibilityState==='hidden';
 const landscape=()=>screen.orientation?screen.orientation.type.startsWith('landscape'):Math.abs(window.orientation||0)===90;
-const dbg=()=>'inner '+innerWidth+'x'+innerHeight+' · layar '+screen.width+'x'+screen.height+' · fokus '+(document.hasFocus()?'ya':'tidak')+' · '+(hid()?'hidden':'visible')+' · fs '+(FSE()?'ya':'tidak')+' · '+(MOB?'mobile':'desktop')+(IOS?' · ios':'')+(STAND?' · layar utama':'');
+/* Ukuran layar bisa dilaporkan dalam piksel fisik di sebagian browser; ubah ke piksel CSS agar perbandingannya adil */
+const cssDim=(v,inner)=>{const d=devicePixelRatio||1;return v>inner*d*.95?v/d:v};
+const dbg=()=>'inner '+innerWidth+'x'+innerHeight+' · layar '+screen.width+'x'+screen.height+' · fokus '+(document.hasFocus()?'ya':'tidak')+' · '+(hid()?'hidden':'visible')+' · fs '+(FSE()?'ya':'tidak')+' · '+(MOB?'mobile':'desktop');
+const info=()=>'UA: '+UA+'\nLayar: '+screen.width+'x'+screen.height+' · jendela: '+innerWidth+'x'+innerHeight+' · dpr: '+devicePixelRatio+'\nBrand: '+(BRANDS().join(', ')||'-')+' · iOS: '+IOS+' · HP: '+MOB+' · Layar utama: '+STAND;
 
 let S=null,scr='',fs=false,grace=0,hfOK=true,dup=false,until=0,bad=0,beat=Date.now();
 
@@ -181,28 +188,39 @@ const active=()=>!!S&&!S.done&&scr==='exam';
 const trap=()=>history.pushState({ujian:1},'',location.href);
 function arm(){grace=Date.now()+2500;hfOK=document.hasFocus();beat=Date.now()}
 
-/* ---------- Pemeriksaan perangkat ---------- */
-function browserOK(){
- if(BAD.test(UA))return false;
- if(IOS)return STAND&&/Version\/[\d.]+.*Safari\//.test(UA);
- /* Chrome asli selalu melaporkan brand "Google Chrome"; browser turunan Chromium tidak */
- const br=(navigator.userAgentData?.brands||[]).map(b=>b.brand);
- if(br.length&&(!br.includes('Google Chrome')||br.some(b=>/Edge|Opera|Brave|Samsung|UC|Vivaldi|Yandex|Huawei|Xiaomi|Quark|Firefox/.test(b))))return false;
- if(MOB)return /Chrome\/\d/.test(UA)&&!/;\s?wv\)/.test(UA);
- return CFG.pc&&/Chrome\/\d/.test(UA);
+/* ---------- Pemeriksaan perangkat: setiap fungsi mengembalikan alasan, atau '' jika lolos ---------- */
+function browserWhy(){
+ const m=UA.match(BAD)||BRANDS().join(' ').match(BAD_BRAND);
+ if(m)return'Browser "'+m[0]+'" tidak diizinkan. Buka ujian dengan browser bawaan (Chrome, Safari, Samsung Internet, atau Edge).';
+ if(IOS&&CFG.iosLayarUtama&&!STAND)return'Buka ujian dari ikon Layar Utama. Di Safari, tekan Bagikan lalu Tambah ke Layar Utama.';
+ if(!MOB&&!CFG.pc)return'Ujian hanya bisa dibuka dari HP atau tablet.';
+ return'';
 }
-/* Layar tidak boleh terbagi atau mengecil. Zoom tidak mengubah innerWidth/innerHeight, jadi zoom tetap aman. */
-function layarOK(){
- if(MOB){const W=Math.min(screen.width,screen.height),H=Math.max(screen.width,screen.height);return innerWidth>=W*.92&&innerHeight>=H*.65}
- return !screen.isExtended&&outerWidth-innerWidth<200&&outerHeight-innerHeight<300;
+function layarWhy(){
+ if(MOB){
+  const W=cssDim(Math.min(screen.width,screen.height),innerWidth),H=cssDim(Math.max(screen.width,screen.height),innerHeight);
+  if(innerWidth<W*.9)return'Lebar layar lebih kecil dari layar penuh ('+innerWidth+' dari '+W+'). Matikan split screen atau jendela mengambang.';
+  if(innerHeight<H*.6)return'Tinggi layar terlalu kecil ('+innerHeight+' dari '+H+'). Matikan split screen atau jendela mengambang.';
+  return'';
+ }
+ if(screen.isExtended)return'Monitor kedua terdeteksi. Cabut monitor tambahan.';
+ if(outerWidth-innerWidth>=200||outerHeight-innerHeight>=300)return'Panel developer terbuka. Tutup DevTools.';
+ return'';
 }
-/* Ekstensi biasanya menyuntik elemen, atribut, atau style ke halaman */
-function extOK(){
+/* Deteksi elemen yang disuntikkan dari luar (ekstensi). Bisa dimatikan lewat CFG.cekEkstensi. */
+function extWhy(){
+ if(!CFG.cekEkstensi)return'';
  const h=document.documentElement,b=document.body,hs=[...document.head.children];
- if([...h.attributes].some(a=>a.name!=='lang'&&a.name!=='translate'))return false;
- if(b.attributes.length)return false;
- if([...b.children].some(e=>!['SCRIPT','SECTION'].includes(e.tagName)&&!['lock','rot','blk'].includes(e.id)))return false;
- return hs.every(e=>['META','TITLE','STYLE'].includes(e.tagName))&&hs.filter(e=>e.tagName==='STYLE').length===1;
+ const ha=[...h.attributes].map(a=>a.name).filter(n=>n!=='lang'&&n!=='translate');
+ if(ha.length)return'Atribut asing pada halaman: '+ha.join(', ');
+ if(b.attributes.length)return'Atribut asing pada body: '+[...b.attributes].map(a=>a.name).join(', ');
+ const bc=[...b.children].filter(e=>!['SCRIPT','SECTION'].includes(e.tagName)&&!['lock','rot','blk'].includes(e.id)).map(e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:''));
+ if(bc.length)return'Elemen asing di halaman: '+bc.join(', ');
+ const hb=hs.filter(e=>!['META','TITLE','STYLE'].includes(e.tagName)).map(e=>e.tagName.toLowerCase());
+ if(hb.length)return'Elemen asing di head: '+hb.join(', ');
+ const st=hs.filter(e=>e.tagName==='STYLE').length;
+ if(st!==1)return'Style asing ditambahkan ('+st+' style).';
+ return'';
 }
 /* Cek VPN atau anti-filter lewat server. Jika endpoint gagal, akses ditolak. */
 async function netOK(){
@@ -216,18 +234,14 @@ if(BC)BC.onmessage=e=>{
  else if(e.data==='ada')dup=true;
 };
 async function cekTab(){if(!BC)return true;dup=false;BC.postMessage('cek');await wait(400);return !dup}
-const MSG_IOS='Buka ujian dari ikon Layar Utama. Di Safari, tekan Bagikan lalu Tambah ke Layar Utama, lalu buka dari ikon itu.';
-const MSG_BROWSER='Browser ini tidak diizinkan. Gunakan Google Chrome (Android) atau ikon Layar Utama (iPhone).';
 async function preflight(){
- if(IOS&&!STAND)return MSG_IOS;
- if(!browserOK())return MSG_BROWSER;
- if(MOB&&landscape())return'Putar ponsel ke posisi tegak (portrait).';
- if(!extOK())return'Ekstensi atau pengubah halaman terdeteksi. Nonaktifkan lalu muat ulang.';
- if(!layarOK())return'Split screen, jendela mengambang, atau layar kedua terdeteksi. Tutup lalu cek ulang.';
+ const w=browserWhy()||(MOB&&landscape()?'Putar ponsel ke posisi tegak (portrait).':'')||extWhy()||layarWhy();
+ if(w)return w;
  if(!await netOK())return'Aplikasi VPN atau anti-filter terdeteksi. Matikan lalu cek ulang.';
  if(!await cekTab())return'Ujian sudah dibuka di tab lain.';
  return'';
 }
+function showBlk(msg){$('#bm').textContent=msg;$('#bd').textContent=info();$('#blk').hidden=false}
 
 /* ---------- Login & token ---------- */
 function doLogin(){
@@ -252,7 +266,7 @@ async function doToken(){
 }
 function logout(){if(!(S&&S.done))wipe();S=null;exitFS();$('#u').value='';show('login')}
 
-/* ---------- Layar penuh & orientasi (Android; iPhone tidak mendukung API ini) ---------- */
+/* ---------- Layar penuh & orientasi (iPhone tidak mendukung API ini; orientasi diatur lewat overlay) ---------- */
 function goFS(){
  try{
   const e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;
@@ -320,8 +334,8 @@ async function unlock(){
 function chk(src){
  if(!active()||S.locked||Date.now()<grace)return;
  if(MOB&&landscape())return;
- if(!extOK())return violate('Ekstensi atau pengubah halaman terdeteksi',src);
- if(!layarOK())return violate('Split screen, jendela mengambang, atau layar kedua terdeteksi',src);
+ const e1=extWhy();if(e1)return violate(e1,src);
+ const e2=layarWhy();if(e2)return violate(e2,src);
  if(!MOB&&hfOK&&!document.hasFocus())return violate(R_BLUR,src);
 }
 
@@ -359,6 +373,7 @@ setInterval(()=>{
 /* ---------- Event ---------- */
 $('#bl').onclick=doLogin;$('#bt').onclick=doToken;$('#bk').onclick=unlock;
 $('#bo1').onclick=logout;$('#bo2').onclick=logout;
+$('#bc').onclick=()=>location.reload();
 [['#u',doLogin],['#p',doLogin],['#t',doToken],['#kp',unlock]].forEach(([s,f])=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter')f()}));
 $('#opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||S.locked)return;S.ans[S.order[S.cur].i]=+b.dataset.o;save();render()};
 $('#nav').onclick=e=>{const b=e.target.closest('.nv');if(!b||S.locked)return;S.cur=+b.dataset.n;save();render()};
@@ -377,8 +392,8 @@ $('#fin').onclick=()=>{
  $('#demo').hidden=!CFG.demo;
  if(CFG.demo)$('#demo').textContent='Demo — akun: siswa · sandi: passiswa · token: tkn01';
  rotate();
- const msg=IOS&&!STAND?MSG_IOS:!browserOK()?MSG_BROWSER:!extOK()?'Ekstensi atau pengubah halaman terdeteksi. Nonaktifkan lalu muat ulang.':'';
- if(msg){$('#bm').textContent=msg;$('#blk').hidden=false;return}
+ const w=browserWhy()||extWhy();
+ if(w){showBlk(w);return}
  S=load();
  if(S&&S.done){showResult();return}
  if(S){

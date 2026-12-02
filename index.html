@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ujian Online</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f3f5fa;--cd:#fff;--tx:#18202f;--mu:#667085;--pr:#2d5be3;--pt:#fff;--bd:#dfe4ee;--er:#d92d20;--ok:#12a150;--ot:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1320;--cd:#171e2e;--tx:#e8ecf5;--mu:#9aa5ba;--pr:#6b8cff;--pt:#0b1020;--bd:#2a3347;--er:#ff6b60;--ok:#3ddc84;--ot:#04210f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1320;--cd:#171e2e;--tx:#e8ecf5;--mu:#9aa5ba;--pr:#6b8cff;--pt:#0b1020;--bd:#2a3347;--er:#ff6b60;--ok:#3ddc84;--ot:#04210f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--cd);z-index:10}
+input{-webkit-user-select:text;user-select:text;width:100%;padding:12px 14px;margin:6px 0 14px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit}
+input:focus{outline:2px solid var(--pr)}
+label{font-size:14px;color:var(--mu)}
+h1,h2{margin:0 0 6px}h1{font-size:22px}h2{font-size:18px;line-height:1.4}
+.mu{color:var(--mu);font-size:14px}
+.scr{min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:center;padding:16px}
+.scr[hidden],[hidden]{display:none!important}
+.scr.ex{display:block;padding:0}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:20px;width:100%;max-width:440px}
+.bt{display:block;width:100%;padding:13px 16px;border:0;border-radius:12px;background:var(--pr);color:var(--pt);font:600 16px/1.2 inherit;cursor:pointer}
+.bt.gh{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+.bt.ok{background:var(--ok);color:var(--ot)}
+.er{color:var(--er);font-size:14px;min-height:20px;margin:-6px 0 8px}
+.demo{margin-top:16px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:13px;color:var(--mu)}
+ul.rl{padding-left:20px;margin:10px 0 16px;font-size:14px;color:var(--mu)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--cd);border-bottom:1px solid var(--bd)}
+.bar small{display:block;color:var(--mu)}
+.tm{font:700 20px ui-monospace,Menlo,monospace}.tm.lo{color:var(--er)}
+.wrap{max-width:720px;margin:0 auto;padding:16px;display:grid;gap:12px}
+.ex .card{max-width:none}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-top:10px;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--cd);color:var(--tx);font:inherit;cursor:pointer}
+.opt b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--bd);font-size:14px}
+.opt.on{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 14%,var(--cd))}
+.opt.on b{background:var(--pr);color:var(--pt)}
+.nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:8px}
+.nv{height:40px;border:1px solid var(--bd);border-radius:10px;background:var(--cd);color:var(--tx);font:inherit;cursor:pointer}
+.nv.dn{background:color-mix(in srgb,var(--pr) 18%,var(--cd))}
+.nv.cur{outline:2px solid var(--pr)}
+.row{display:flex;gap:10px}
+#lock{position:fixed;inset:0;z-index:99;background:rgba(8,12,22,.97);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#lock .card{border:2px solid var(--er);text-align:center}
+.big{font-size:56px;font-weight:800;line-height:1.1;margin:8px 0}
+.link{background:none;border:0;color:var(--mu);text-decoration:underline;font:inherit;margin-top:12px;cursor:pointer;width:100%}
+</style>
+</head>
+<body>
+
+<section id="login" class="scr" hidden>
+ <div class="card">
+  <h1>📝 Ujian Online</h1>
+  <p class="mu">Masuk dengan akun siswa Anda.</p>
+  <label for="u">Akun</label><input id="u" autocomplete="off" autocapitalize="none">
+  <label for="p">Kata sandi</label><input id="p" type="password" autocomplete="off">
+  <div id="le" class="er"></div>
+  <button id="bl" class="bt">Masuk</button>
+  <div class="demo">Demo — akun: <b>siswa</b> · sandi: <b>passiswa</b> · token: <b>tkn01</b> · kode pengawas: <b>buka123</b></div>
+ </div>
+</section>
+
+<section id="token" class="scr" hidden>
+ <div class="card">
+  <h1>Token Ujian</h1>
+  <p class="mu">Halo, <b id="hi"></b>. Masukkan token dari pengawas.</p>
+  <ul class="rl">
+   <li>Ujian berjalan dalam layar penuh. Jangan keluar dari browser atau pindah tab.</li>
+   <li>Dilarang membuka aplikasi lain, split screen, jendela melayang, atau aplikasi filter/overlay.</li>
+   <li>Setiap pelanggaran mengunci ujian dan dicatat. Buka kunci hanya lewat kode pengawas.</li>
+   <li>Waktu tetap berjalan saat ujian terkunci. Menyalin, menempel, dan klik kanan dinonaktifkan.</li>
+  </ul>
+  <label for="t">Token</label><input id="t" autocomplete="off" autocapitalize="none">
+  <div id="te" class="er"></div>
+  <button id="bt" class="bt">Mulai Ujian</button>
+  <button id="bo1" class="link">Keluar</button>
+ </div>
+</section>
+
+<section id="exam" class="scr ex" hidden>
+ <header class="bar"><div><b>Ujian Demo</b><small id="who"></small></div><div id="tm" class="tm">00:00</div></header>
+ <div class="wrap">
+  <div class="card"><div id="qn" class="mu"></div><h2 id="qt"></h2><div id="opts"></div></div>
+  <div class="card"><div id="nav" class="nav"></div></div>
+  <div class="row"><button id="pv" class="bt gh">‹ Sebelumnya</button><button id="nx" class="bt">Berikutnya ›</button></div>
+  <button id="fin" class="bt ok">Selesaikan Ujian</button>
+ </div>
+</section>
+
+<section id="result" class="scr" hidden>
+ <div class="card" style="text-align:center">
+  <h1>Ujian Selesai</h1>
+  <div class="big" id="sc">0</div>
+  <p class="mu" id="sd"></p>
+  <button id="bo2" class="bt">Keluar</button>
+ </div>
+</section>
+
+<div id="lock" hidden>
+ <div class="card">
+  <div style="font-size:44px">🔒</div>
+  <h1>Ujian Terkunci</h1>
+  <p id="lkR" style="color:var(--er);font-weight:600"></p>
+  <p class="mu">Pelanggaran tercatat: <b id="lkN">1</b>. Waktu ujian tetap berjalan. Panggil pengawas untuk membuka kunci.</p>
+  <input id="kp" type="password" placeholder="Kode pengawas" autocomplete="off" style="text-align:center">
+  <div id="lkE" class="er"></div>
+  <button id="bk" class="bt">Buka Kunci</button>
+ </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const USER='siswa',PASS='passiswa',TOKEN='tkn01',PENGAWAS='buka123',DURASI=15*60,KEY='ujian_state_v1';
+const SOAL=[
+{q:"Hasil dari 12 × 8 + 4 adalah …",o:["96","100","104","108"],a:1},
+{q:"Sila ke-3 Pancasila berbunyi …",o:["Kemanusiaan yang adil dan beradab","Persatuan Indonesia","Ketuhanan Yang Maha Esa","Keadilan sosial bagi seluruh rakyat Indonesia"],a:1},
+{q:"Planet yang paling dekat dengan Matahari adalah …",o:["Venus","Bumi","Merkurius","Mars"],a:2},
+{q:"Rumus kimia air adalah …",o:["CO₂","H₂O","O₂","NaCl"],a:1},
+{q:"Proklamasi kemerdekaan Indonesia dibacakan pada tanggal …",o:["17 Agustus 1945","1 Juni 1945","28 Oktober 1928","20 Mei 1908"],a:0},
+{q:"Bahasa markup untuk membuat struktur halaman web adalah …",o:["CSS","Python","HTML","SQL"],a:2}
+];
+const R_HID='Keluar dari browser, pindah tab, atau layar diminimalkan';
+const R_BLUR='Fokus jendela hilang (aplikasi lain, split screen, atau overlay/filter di atas layar)';
+let S=null,scr='',fs=false,grace=0,base=null,bad=0,until=0,armed=null;
+
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function wipe(){try{localStorage.removeItem(KEY)}catch(e){}}
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function show(id){document.querySelectorAll('.scr').forEach(e=>e.hidden=e.id!==id);scr=id;window.scrollTo(0,0)}
+const active=()=>!!S&&!S.done&&scr==='exam';
+
+/* ---------- Login & token ---------- */
+function doLogin(){
+ if(Date.now()<until){$('#le').textContent='Terlalu banyak percobaan. Tunggu 30 detik.';return}
+ const u=$('#u').value.trim().toLowerCase(),p=$('#p').value;
+ if(u===USER&&p===PASS){bad=0;$('#le').textContent='';$('#p').value='';$('#hi').textContent=USER;$('#t').value='';$('#te').textContent='';show('token')}
+ else{if(++bad>=5){until=Date.now()+30000;bad=0}$('#le').textContent='Akun atau kata sandi salah.'}
+}
+function doToken(){
+ if($('#t').value.trim().toLowerCase()!==TOKEN){$('#te').textContent='Token tidak valid.';return}
+ start();
+}
+function logout(){wipe();S=null;fs=false;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}$('#u').value='';show('login')}
+
+/* ---------- Ujian ---------- */
+function goFS(){try{const e=document.documentElement;if(e.requestFullscreen){e.requestFullscreen().then(()=>{fs=true}).catch(()=>{fs=false})}}catch(e){}}
+function arm(){grace=Date.now()+2500;base=null;clearTimeout(armed);armed=setTimeout(()=>{base={w:innerWidth,h:innerHeight}},2600)}
+function start(){
+ S={user:USER,order:sh(SOAL.map((_,i)=>i)).map(i=>({i,o:sh([0,1,2,3])})),ans:{},cur:0,end:Date.now()+DURASI*1000,locked:false,log:[],done:false};
+ save();arm();goFS();$('#who').textContent=USER;show('exam');render();tick();
+}
+function render(){
+ const k=S.order[S.cur],q=SOAL[k.i];
+ $('#qn').textContent='Soal '+(S.cur+1)+' dari '+S.order.length;
+ $('#qt').textContent=q.q;
+ $('#opts').innerHTML=k.o.map((oi,j)=>'<button class="opt'+(S.ans[k.i]===oi?' on':'')+'" data-o="'+oi+'"><b>'+'ABCD'[j]+'</b><span>'+q.o[oi]+'</span></button>').join('');
+ $('#nav').innerHTML=S.order.map((x,n)=>'<button class="nv'+(n===S.cur?' cur':'')+(S.ans[x.i]!==undefined?' dn':'')+'" data-n="'+n+'">'+(n+1)+'</button>').join('');
+ $('#pv').style.visibility=S.cur?'visible':'hidden';
+ $('#nx').style.visibility=S.cur<S.order.length-1?'visible':'hidden';
+}
+function tick(){
+ if(!S||S.done)return;
+ const r=Math.max(0,Math.round((S.end-Date.now())/1000));
+ $('#tm').textContent=String(r/60|0).padStart(2,'0')+':'+String(r%60).padStart(2,'0');
+ $('#tm').classList.toggle('lo',r<60);
+ if(r<=0)finish();
+}
+function finish(){
+ if(!S||S.done)return;
+ S.done=true;let c=0;SOAL.forEach((q,i)=>{if(S.ans[i]===q.a)c++});S.c=c;save();fs=false;
+ try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}
+ $('#lock').hidden=true;
+ $('#sc').textContent=Math.round(c/SOAL.length*100);
+ $('#sd').textContent='Benar '+c+' dari '+SOAL.length+' soal · dijawab '+Object.keys(S.ans).length+' · pelanggaran '+S.log.length;
+ show('result');
+}
+
+/* ---------- Pengamanan ---------- */
+function lock(r){
+ S.locked=true;S.log.push({t:Date.now(),r});save();fs=false;
+ $('#lkR').textContent=r;$('#lkN').textContent=S.log.length;$('#lkE').textContent='';$('#lock').hidden=false;
+ try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}
+}
+function violate(r){if(!active()||S.locked||Date.now()<grace)return;lock(r)}
+function unlock(){
+ if($('#kp').value.trim()!==PENGAWAS){$('#lkE').textContent='Kode pengawas salah.';return}
+ S.locked=false;save();$('#kp').value='';$('#lock').hidden=true;arm();goFS();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)violate(R_HID)});
+addEventListener('blur',()=>setTimeout(()=>{if(document.hidden||!document.hasFocus())violate(document.hidden?R_HID:R_BLUR)},120));
+addEventListener('resize',()=>{
+ if(!base||!active()||Date.now()<grace)return;
+ const dw=Math.abs(innerWidth-base.w)/base.w,dh=Math.abs(innerHeight-base.h)/base.h;
+ if(dw>.15||dh>.2)violate('Ukuran layar berubah (split screen, jendela mengecil, atau panel developer)');
+});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&fs&&active()){fs=false;violate('Keluar dari mode layar penuh')}});
+['keydown','keyup'].forEach(ev=>addEventListener(ev,e=>{
+ if(!active())return;
+ const k=String(e.key).toLowerCase(),c=e.ctrlKey||e.metaKey;
+ if(k==='f12'||k==='printscreen'||k==='meta'||k==='os'||(c&&e.shiftKey&&'ijc'.includes(k))||(c&&'usp'.includes(k))){
+  e.preventDefault();violate('Memakai pintasan terlarang ('+e.key+')');
+ }else if(c&&'acvx'.includes(k)&&ev==='keydown'){e.preventDefault()}
+}));
+['contextmenu','copy','cut','paste','selectstart','dragstart'].forEach(ev=>document.addEventListener(ev,e=>{if(active())e.preventDefault()}));
+addEventListener('beforeunload',e=>{if(active()){e.preventDefault();e.returnValue=''}});
+setInterval(()=>{
+ tick();
+ if(active()&&!S.locked&&Date.now()>grace&&!document.hasFocus())violate(R_BLUR);
+},1000);
+
+/* ---------- Event ---------- */
+$('#bl').onclick=doLogin;$('#bt').onclick=doToken;$('#bk').onclick=unlock;
+$('#bo1').onclick=logout;$('#bo2').onclick=logout;
+[['#u',doLogin],['#p',doLogin],['#t',doToken],['#kp',unlock]].forEach(([s,f])=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter')f()}));
+$('#opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||S.locked)return;S.ans[S.order[S.cur].i]=+b.dataset.o;save();render()};
+$('#nav').onclick=e=>{const b=e.target.closest('.nv');if(!b||S.locked)return;S.cur=+b.dataset.n;save();render()};
+$('#pv').onclick=()=>{if(S.cur>0){S.cur--;save();render()}};
+$('#nx').onclick=()=>{if(S.cur<S.order.length-1){S.cur++;save();render()}};
+$('#fin').onclick=()=>{
+ const b=$('#fin');
+ if(b.dataset.arm){b.dataset.arm='';b.textContent='Selesaikan Ujian';finish();return}
+ const n=S.order.length-Object.keys(S.ans).length;
+ b.dataset.arm='1';b.textContent=(n?n+' soal belum dijawab. ':'')+'Tekan lagi untuk mengakhiri';
+ setTimeout(()=>{b.dataset.arm='';b.textContent='Selesaikan Ujian'},4000);
+};
+
+/* ---------- Pemulihan sesi ---------- */
+(function(){
+ S=load();
+ if(S&&!S.done){
+  if(S.end<=Date.now()){finish();return}
+  grace=Date.now()+1500;$('#who').textContent=S.user;show('exam');render();tick();
+  lock('Halaman dimuat ulang atau ditutup saat ujian berlangsung');
+ }else{S=null;show('login')}
+})();
+</script>
+</body>
+</html>
